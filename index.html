@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Геолокация</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #info { white-space: pre-line; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <button id="getLoc">Получить местоположение</button>
+  <div id="info"></div>
+
+  <script>
+    const info = document.getElementById('info');
+    const btn = document.getElementById('getLoc');
+
+    btn.addEventListener('click', () => {
+      info.textContent = 'Запрашиваю местоположение…';
+      if (!navigator.geolocation) {
+        info.textContent = 'Geolocation не поддерживается этим браузером.';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(showPosition, showError, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      });
+    });
+
+    function showPosition(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      info.innerHTML = `Широта: ${lat}\nДолгота: ${lon}\n\n` +
+        `<a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Открыть в Google Maps</a>`;
+    }
+
+    function showError(error) {
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          info.textContent = "Пользователь запретил запрос геолокации.";
+          break;
+        case error.POSITION_UNAVAILABLE:
+          info.textContent = "Информация о местоположении недоступна.";
+          break;
+        case error.TIMEOUT:
+          info.textContent = "Превышено время ожидания запроса местоположения.";
+          break;
+        default:
+          info.textContent = "Неизвестная ошибка.";
+          break;
+      }
+    }
+  </script>
+</body>
+</html>
